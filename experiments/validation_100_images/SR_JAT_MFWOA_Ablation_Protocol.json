@@ -1,0 +1,59 @@
+{
+  "study": "SR-JAT-MFWOA factorial ablation",
+  "split": "BSDS500 val",
+  "expected_images": 100,
+  "runs_per_image_per_arm": 5,
+  "population": 40,
+  "iterations": 60,
+  "seed_base": 20261024,
+  "penalty_weights": {
+    "weak_boundary": 0.09,
+    "fragmentation": 0.045
+  },
+  "arms": {
+    "V4": {
+      "weak_boundary": false,
+      "fragmentation": false
+    },
+    "Variant_A_WeakOnly": {
+      "weak_boundary": true,
+      "fragmentation": false
+    },
+    "Variant_B_FragmentOnly": {
+      "weak_boundary": false,
+      "fragmentation": true
+    },
+    "V5": {
+      "weak_boundary": true,
+      "fragmentation": true
+    }
+  },
+  "common_random_numbers": true,
+  "ground_truth_used_in_optimizer": false,
+  "bootstrap_samples": 50000,
+  "bootstrap_unit": "image",
+  "wilcoxon": "two-sided paired signed-rank",
+  "holm_family": "56 tests = 8 contrasts x 7 metrics",
+  "quick_test_is_publishable": false,
+  "runtime_fairness": {
+    "cache": "clear Otsu/features/weak_fragment caches before each arm",
+    "execution_order": "balanced deterministic cyclic rotation across image-run pairs"
+  },
+  "execution_runtime": {
+    "parallel_workers": 4,
+    "cache_policy": "clear evaluator caches before each arm",
+    "order": "balanced deterministic cyclic rotation",
+    "note": "Parallel scheduling only; seeds, optimizer settings, objective terms and evaluation protocol unchanged."
+  },
+  "completed_execution": {
+    "images": 100,
+    "runs_per_image_per_arm": 5,
+    "unique_optimizer_runs": 2000,
+    "fitness_evaluations": 4880000,
+    "runtime_workers": {
+      "1": 8,
+      "4": 1992
+    },
+    "test_split_used": false
+  }
+}

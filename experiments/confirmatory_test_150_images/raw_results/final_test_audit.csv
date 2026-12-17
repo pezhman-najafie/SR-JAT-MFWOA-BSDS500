@@ -1,0 +1,10 @@
+check,value,pass
+all 150 previously unexposed Test images,150,True
+expected records,3000,True
+methods,"['V4', 'V5', 'Variant_A_WeakOnly', 'Variant_B_FragmentOnly']",True
+duplicate image-run-method rows,0,True
+same seed within paired arms,1,True
+same initial population within paired arms,1,True
+previously exposed Test IDs excluded,[],True
+exact confirmatory Test image set,150,True
+all numeric metrics finite,True,True

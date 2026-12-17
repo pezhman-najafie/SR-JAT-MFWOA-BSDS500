@@ -1,0 +1,102 @@
+{
+  "experiment": "SR-JAT-MFWOA frozen confirmatory Final Test",
+  "dataset": "BSDS500",
+  "official_test_pairs": 200,
+  "previously_exposed_test_images_excluded": [
+    "100007",
+    "100039",
+    "100099",
+    "10081",
+    "101027",
+    "101084",
+    "102062",
+    "103006",
+    "103029",
+    "103078",
+    "104010",
+    "104055",
+    "105027",
+    "106005",
+    "106047",
+    "107014",
+    "107045",
+    "107072",
+    "108004",
+    "108036",
+    "108069",
+    "109055",
+    "112056",
+    "112090",
+    "117025",
+    "118015",
+    "118031",
+    "118072",
+    "120003",
+    "120093",
+    "123057",
+    "128035",
+    "130014",
+    "130066",
+    "134049",
+    "134067",
+    "140006",
+    "140088",
+    "14085",
+    "14092",
+    "141012",
+    "141048",
+    "145059",
+    "145079",
+    "146074",
+    "147077",
+    "147080",
+    "15011",
+    "15062",
+    "156054"
+  ],
+  "confirmatory_test_images": 150,
+  "split": "test",
+  "arms": {
+    "V4": {
+      "weak_boundary": false,
+      "fragmentation": false
+    },
+    "Variant_A_WeakOnly": {
+      "weak_boundary": true,
+      "fragmentation": false
+    },
+    "Variant_B_FragmentOnly": {
+      "weak_boundary": false,
+      "fragmentation": true
+    },
+    "V5": {
+      "weak_boundary": true,
+      "fragmentation": true
+    }
+  },
+  "frozen_coefficients": {
+    "otsu": 0.72,
+    "edge": 0.28,
+    "complexity": 0.075,
+    "class_guard": 0.035,
+    "weak_boundary": 0.09,
+    "fragmentation": 0.045
+  },
+  "k_range": [
+    2,
+    8
+  ],
+  "population": 40,
+  "iterations": 60,
+  "runs_per_image_per_arm": 5,
+  "algorithm_seed_base": 20261216,
+  "common_random_numbers": true,
+  "ground_truth_access_by_optimizer": false,
+  "bootstrap_samples": 50000,
+  "bootstrap_seed": 20261215,
+  "inference_unit": "image; five stochastic runs averaged within each image",
+  "tests": "two-sided paired Wilcoxon",
+  "multiple_testing": "Holm correction across 56 tests (8 contrasts x 7 metrics)",
+  "no_test_tuning": true,
+  "metric_warning": "BoundaryF1_approx is not official Berkeley ODS/OIS/AP; PRI/Covering/VI are project implementations."
+}

@@ -1,0 +1,19 @@
+check,value,pass
+official BSDS500 Test image/GT pairs,200,True
+previously exposed IDs identified and excluded,50,True
+fresh confirmatory Test images,150,True
+total optimizer run records,3000,True
+four methods present,"['V4', 'V5', 'Variant_A_WeakOnly', 'Variant_B_FragmentOnly']",True
+records per method,"{'V4': 750, 'V5': 750, 'Variant_A_WeakOnly': 750, 'Variant_B_FragmentOnly': 750}",True
+five runs for every image × method,{5: 600},True
+four methods for every image,{4: 150},True
+five paired seeds for every image,{5: 150},True
+same seed across arms within each image/run,1,True
+same initial population across arms within each image/run,1,True
+duplicate image/run/method records,0,True
+previously exposed Test IDs in confirmatory results,[],True
+finite numeric values,True,True
+preprocessing metadata rows before deduplication,151,True
+preprocessing metadata rows after deduplication,150,True
+ground truth passed to optimizer,False,True
+protocol hash,['1b7657811069'],True

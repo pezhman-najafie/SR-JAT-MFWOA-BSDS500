@@ -1,0 +1,8 @@
+numpy
+pandas
+scipy
+matplotlib
+Pillow
+scikit-image
+statsmodels
+nbformat

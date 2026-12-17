@@ -1,0 +1,42 @@
+SR-JAT-MFWOA Frozen Confirmatory Final Test — COMPLETE
+
+Dataset integrity:
+- Official BSDS500 Test image/ground-truth pairs: 200
+- Previously exposed Test images excluded: 50
+- Previously unexposed confirmatory Test images: 150
+- No overlap between included and excluded image IDs.
+
+Execution:
+- Four arms: V4, Weak-only, Fragmentation-only, V5
+- 5 runs per image and arm
+- 150 × 4 × 5 = 3,000 optimizer runs
+- Population=40; iterations=60; k=2..8
+- Weak coefficient=0.09; fragmentation coefficient=0.045
+- Algorithm seed base=20261216
+- Bootstrap=50,000; seed=20261215
+- 7,320,000 objective evaluations in total.
+
+Integrity checks:
+- 3,000 run records; 750 per arm
+- Every image × arm has exactly five runs
+- Every image has all four arms
+- Seeds match across arms within each image/run
+- Initial-population hashes match across arms within each image/run
+- No duplicate image/run/arm rows
+- All numeric outputs finite
+- Ground truth used only for external evaluation, never by the optimizer.
+
+Statistics:
+- 50,000 paired image-level bootstrap resamples
+- Two-sided paired Wilcoxon
+- Holm correction across 56 pre-specified tests (8 contrasts × 7 metrics)
+
+Important limitation:
+- This is a confirmatory evaluation on 150 previously unexposed Test images, not all 200 official Test images.
+- BoundaryF1_approx is a custom project metric, not official Berkeley ODS/OIS/AP.
+- PRI, Covering, and VI are project implementations.
+- PSNR and SSIM decline under V5; this trade-off is reported, not hidden.
+
+Protocol hash: 1b7657811069
+SHA-256 all_runs.csv: 70c17f4c307decd3e6f1d8be68d6b48a6461405b4401d224635202007f94e3c7
+SHA-256 experiment_settings.json: 38f1a35a11f09f86b229ebfc3d456f741801502cf0a28e3299b1c7eb29ea6c00

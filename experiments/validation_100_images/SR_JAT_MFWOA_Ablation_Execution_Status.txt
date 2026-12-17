@@ -1,0 +1,36 @@
+SR-JAT-MFWOA Ablation Study — FINAL EXECUTION STATUS
+
+EMPIRICAL RUN: COMPLETE
+- BSDS500 validation images: 100/100 matched image/ground-truth pairs.
+- Four arms: V4, weak-only (A), fragmentation-only (B), V5.
+- Runs per image per arm: 5.
+- Total unique optimizer runs: 2,000 (500 per arm).
+- Population: 40; iterations: 60.
+- Fitness evaluations: 4,880,000.
+- Ground truth used only for external evaluation, never in the optimizer.
+- Test split: not used.
+
+REPRODUCIBILITY / AUDIT
+- All 100 validation images present.
+- All 2,000 image/run/method records present.
+- 500 records per arm.
+- No duplicate image/run/method rows.
+- Same seed and initial-population hash across all four arms within each image/run.
+- All numeric metrics finite.
+- Audit: PASS.
+
+STATISTICAL ANALYSIS
+- Per-image mean across five stochastic runs.
+- Paired bootstrap: 50,000 resamples over 100 images.
+- Paired two-sided Wilcoxon signed-rank tests.
+- Holm family-wise correction over 56 tests (8 contrasts x 7 metrics).
+- Both penalty main effects are favourable and significant for BoundaryF1_approx, Covering_GT_to_Pred and VI_total.
+- No significant effect on PRI_pairwise after Holm correction.
+- Interaction is not significant on the principal segmentation metrics.
+- PSNR and SSIM decrease with the added penalties; this trade-off is reported.
+
+METRIC CAVEAT
+BoundaryF1_approx is the project's custom distance-tolerant many-to-one metric, not official BSDS500 ODS/OIS/AP. PRI, Covering and VI are project-side transparent calculations, not certified Berkeley benchmark outputs.
+
+RUNTIME NOTE
+The first eight checkpointed runs on the first image were completed sequentially before the four-worker pool was enabled. The remaining 1,992 runs used four workers. Seeds, initial populations, objective terms and optimization settings were unchanged.
