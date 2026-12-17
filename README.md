@@ -2,150 +2,120 @@
 
 **Spatially Regularized Joint Adaptive Moth-Flame–Whale Optimization for Multilevel Image Thresholding**
 
-Code and reproducibility resources for the proposed SR-JAT-MFWOA algorithm, evaluated on a 50-image subset of the BSDS500 test dataset.
+Research code and reproducibility materials for SR-JAT-MFWOA, a method that jointly searches for the number and locations of grayscale thresholds and augments an intensity-based objective with image-derived spatial penalties.
 
-## 1. Overview
+Repository: https://github.com/pezhman-najafie/SR-JAT-MFWOA-BSDS500
 
-This repository provides the experimental implementation of SR-JAT-MFWOA, a spatially regularized metaheuristic approach to multilevel image thresholding and segmentation.
+## Research overview
 
-Unlike conventional fixed-count thresholding methods, the proposed algorithm jointly optimizes:
+SR-JAT-MFWOA represents threshold count and threshold locations jointly in one optimizer population. Its objective combines normalized between-class variance, an image-gradient edge proxy, a threshold-complexity term, weak-boundary and fragmentation penalties. A 3 × 3 median filter is applied to the ordinal label map as a post-search spatial regularization step.
 
-- The number of intensity thresholds.
-- The positions of the selected thresholds.
-- Inter-class intensity separation.
-- Image-gradient boundary agreement.
-- Weak-boundary penalties.
-- Spatial fragmentation penalties.
+The method is intended for unsupervised multilevel grayscale thresholding. It is not presented as a universal semantic image-segmentation system.
 
-A 3 × 3 median filter is applied to ordinal segmentation labels as a final spatial regularization step.
+## Evaluation design
 
-## 2. Compared Methods
+The study contains three separate evaluation components. They must not be pooled or described as one complete BSDS500 Test benchmark.
 
-Three implementations are evaluated:
+| Component | Images | Purpose | Runs |
+|---|---:|---|---:|
+| Earlier exploratory Test subset | 50 Test images | Exploratory comparison, including a conditional matched-count MFWOA reimplementation | Historical exploratory runs |
+| Validation ablation | 100 Validation images | Four-arm factorial ablation of the spatial penalties | 2,000 optimizer runs |
+| Frozen confirmatory Test subset | 150 previously unexposed Test images | Confirmatory evaluation with the frozen four-arm design | 3,000 optimizer runs |
 
-| Code identifier | Method |
-|---|---|
-| V5 | SR-JAT-MFWOA (Proposed method) |
-| V4 | JAT-MFWOA (Previous joint-search variant) |
-| MFWOA_same_k | Fixed-count MFWOA (matched-k baseline) |
+The official BSDS500 Test split contains 200 images. The 50 Test images examined in earlier exploratory batches were excluded from the confirmatory analysis. Therefore, the confirmatory results cover 150 previously unexposed Test images, not the complete 200-image Test split. The 100-image Validation analysis is development-set evidence and is reported separately.
 
-**Important:** MFWOA_same_k inherits its threshold count from the proposed V5 method. It is a conditional matched-count comparison, not an independent adaptive threshold-count method.
+### Four-arm ablation
 
-## 3. Dataset
+The Validation and confirmatory Test studies use the same four configurations:
 
-The experiments use the Berkeley Segmentation Dataset and Benchmark (BSDS500).
+1. **Joint-search baseline:** neither spatial penalty.
+2. **Weak-boundary-only configuration:** weak-boundary penalty enabled.
+3. **Fragmentation-only configuration:** fragmentation penalty enabled.
+4. **Combined spatial-penalty configuration:** both penalties enabled.
 
-- Dataset split: Test
-- Evaluated images: First 50 test images
-- Total available test images: 200
-- Human annotations: Used exclusively for external evaluation.
-- Ground-truth annotations are not used in the optimization objective.
+The frozen penalty coefficients are 0.09 for the weak-boundary term and 0.045 for the fragmentation term. Each image/configuration uses five paired stochastic runs, a population of 40 agents and 60 iterations. Within each image/run block, the arms share the same random seed and initial population. Ground-truth annotations are used only for external evaluation, never in the optimization objective.
 
-The dataset is not included in this repository and must be obtained separately.
+The Validation study contains 100 × 4 × 5 = 2,000 optimizer runs. The confirmatory Test study contains 150 × 4 × 5 = 3,000 optimizer runs.
 
-Expected dataset folders:
+## Statistical analysis
 
-```text
-images/
-└── test/
+The image is the unit of inference. Five stochastic runs are averaged within each image before paired contrasts are formed. Each four-arm analysis uses 50,000 paired image-level bootstrap resamples, two-sided paired Wilcoxon signed-rank tests, and Holm correction across 56 prespecified tests (eight contrasts across seven metrics).
 
-ground_truth/
-└── test/
-```
+The audit records check image/method/run completeness, duplicate records, paired seeds, shared initial-population hashes and finite numeric outputs. The published protocol files and audit reports should be consulted before attempting replication.
 
-## 4. Experimental Configuration
+## Main findings and interpretation
 
-The frozen experimental configuration is:
+On the 150-image confirmatory Test subset, the combined spatial-penalty configuration, compared with the joint-search baseline, showed:
 
-| Parameter | Value |
-|---|---:|
-| Population size | 40 |
-| Iterations | 60 |
-| Threshold count range | 2–8 |
-| Random seed base | 20261023 |
-| Total evaluated images | 50 |
-| Compared methods | 3 |
+- Approximate boundary F1 difference: +0.0130.
+- Reference-to-prediction region covering difference: +0.0193.
+- Variation of information difference: −0.2419.
 
-### Test batches
+The three corresponding paired Wilcoxon comparisons remained significant after Holm correction. These gains were accompanied by lower PSNR and SSIM and approximately 5.33 times the search-only runtime of the joint-search baseline. The evidence therefore supports a qualified trade-off in the measured region-oriented criteria, not uniform improvement across all metrics.
 
-| Batch | Image indices | Images | Runs per image |
-|---|---|---:|---:|
-| 1 | 0–9 | 10 | 30 |
-| 2 | 10–19 | 10 | 30 |
-| 3 | 20–49 | 30 | 5 |
-| Total | 0–49 | 50 | 750 image-runs per method |
+## Metrics and important limitations
 
-The complete experiment contains 2,250 method-run records across the three methods.
+The study reports approximate boundary F1, pairwise Rand index, directional reference-to-prediction region covering, variation of information (VI), peak signal-to-noise ratio (PSNR), structural similarity index measure (SSIM), selected threshold count and search runtime.
 
-## 5. Evaluation Metrics
+- `BoundaryF1_approx` is a custom distance-tolerant many-to-one boundary matcher. It is **not** the official Berkeley one-to-one boundary evaluation and must not be described as ODS, OIS or AP.
+- Pairwise Rand is unadjusted.
+- Region covering is directional (reference-to-prediction).
+- PRI, covering and VI are project-side implementations, not certified outputs of the official Berkeley evaluation code.
+- PSNR and SSIM quantify grayscale reconstruction and should not be treated as direct measures of human region agreement.
+- The confirmatory Test subset is partial and nonrandom; it is not the complete 200-image Test benchmark.
+- The MFWOA comparison is an independent Otsu-based reimplementation with its threshold count supplied by SR-JAT-MFWOA. It is a conditional matched-count comparison, not an end-to-end comparison of two independently adaptive methods.
+- The spatial penalties increase computation and are associated with lower PSNR/SSIM in the reported comparison.
 
-The implementation reports:
+For official Berkeley boundary claims, exported boundary maps must be rescored with the canonical Berkeley one-to-one matching routines and the software version, matching settings and operating point must be documented. Such results must be reported separately from `BoundaryF1_approx`.
 
-- Approximate Boundary Precision, Recall and F1.
-- Pairwise Rand Index (PRI).
-- Directional Region Covering.
-- Variation of Information (VI).
-- Peak Signal-to-Noise Ratio (PSNR).
-- Structural Similarity Index (SSIM).
-- Selected threshold count.
-- Search runtime.
+## Dataset
 
-**Evaluation limitation:** `BoundaryF1_approx` is a custom approximate boundary-matching metric. It is not equivalent to the official Berkeley BSDS500 ODS, OIS or AP benchmark scores.
+The experiments use the Berkeley Segmentation Dataset and Benchmark (BSDS500) and its existing human annotations. The dataset is not redistributed in this repository. Obtain it from the official dataset source and comply with its terms:
 
-The results concern the evaluated 50-image subset and should not be interpreted as a full 200-image BSDS500 benchmark evaluation.
+- BSDS500: https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/segbench/
 
-## 6. Repository Structure
+No new human participants were recruited and no new human data were collected. Human annotations are reserved for external evaluation.
 
-```text
-SR-JAT-MFWOA-BSDS500/
-│
-├── README.md
-├── LICENSE
-│
-└── notebooks/
-    └── adaptive-multi-level-image_GitHub_READY.ipynb
-```
+## Reproducibility materials
 
-The three frozen test batches generate separate result archives.
+The project is being organized so that the following can be inspected independently:
 
-Expected archive names:
+- Frozen experiment protocols and settings.
+- Run-level and image-level CSV records.
+- Prespecified paired contrasts, bootstrap intervals and Holm-adjusted tests.
+- Included and excluded image-identifier manifests.
+- Audit reports and execution logs.
+- Python implementation and Jupyter notebooks.
+- Summary tables, figures and supplementary reports.
 
-```text
-MTIS_V5_FrozenEval_test_000_009.zip
-MTIS_V5_FrozenEval_test_010_019.zip
-MTIS_V5_FrozenEval_test_020_049.zip
-```
+The exploratory, Validation-ablation and confirmatory Test materials are distinct. Use the protocol and manifest belonging to the relevant component; do not combine result files across components unless a stated analysis explicitly requires it.
 
-Each archive contains available experimental records, per-image summaries, bootstrap confidence intervals, experiment settings, summary figures and exported boundary predictions.
+## Software requirements
 
-The three batch CSV files must be combined appropriately for a complete 50-image analysis. The notebook does not automatically merge the three batches.
+The experiments use Python and common scientific-computing packages, including NumPy, pandas, SciPy, Matplotlib, Pillow and scikit-image. Exact environment and protocol details should be taken from the requirements and experiment-settings files accompanying each experiment package.
 
-## 7. Installation and Requirements
-
-The implementation uses Python and the following scientific libraries:
+A typical environment can be prepared with:
 
 ```bash
 pip install numpy pandas scipy matplotlib pillow scikit-image
 ```
 
-The notebook is designed for execution in a Kaggle Notebook environment with the BSDS500 dataset attached as an input.
+The original notebook was designed for a Kaggle Notebook environment with BSDS500 attached as an input. For local execution, configure the dataset root according to the notebook's instructions.
 
-For local execution, configure `DATASET_ROOT_OVERRIDE` to point to the dataset directory.
+## Citation
 
-## 8. Reproducibility
+If you use this code or the experimental materials, please cite the repository:
 
-To reproduce the frozen experiment:
+```text
+Najafi, P., Salehnia, T., Fathi, A., & Shiravand, S.
+SR-JAT-MFWOA-BSDS500: Spatially Regularized Joint Adaptive
+Moth-Flame–Whale Optimization for Multilevel Image Thresholding.
+GitHub repository.
+https://github.com/pezhman-najafie/SR-JAT-MFWOA-BSDS500
+```
 
-1. Obtain and attach the BSDS500 dataset.
-2. Open the notebook in a compatible Python environment.
-3. Verify that the expected image and ground-truth folders are available.
-4. Execute the three test-batch cells in their original order.
-5. Keep the frozen experimental parameters unchanged.
-6. Collect the three generated ZIP archives.
-7. Combine the batch-level CSV files before calculating aggregate 50-image summaries.
+A machine-readable citation file is provided as `CITATION.cff`.
 
-The saved experiment settings and per-image records support independent inspection of the experimental configuration and results.
+## License
 
-## 9. License
-
-This project is distributed under the MIT License. See the `LICENSE` file for details.
+This project is distributed under the MIT License. See [LICENSE](LICENSE) for details.

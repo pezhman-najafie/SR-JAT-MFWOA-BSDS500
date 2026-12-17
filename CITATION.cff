@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or its experimental materials, please cite it as below."
+title: "SR-JAT-MFWOA-BSDS500: Spatially Regularized Joint Adaptive Moth-Flame–Whale Optimization for Multilevel Image Thresholding"
+type: software
+authors:
+  - family-names: Najafi
+    given-names: Pezhman
+  - family-names: Salehnia
+    given-names: Taybeh
+  - family-names: Fathi
+    given-names: Abdolhossein
+  - family-names: Shiravand
+    given-names: Sahel
+repository-code: "https://github.com/pezhman-najafie/SR-JAT-MFWOA-BSDS500"
+url: "https://github.com/pezhman-najafie/SR-JAT-MFWOA-BSDS500"
+license: MIT
+version: "1.0.0"
